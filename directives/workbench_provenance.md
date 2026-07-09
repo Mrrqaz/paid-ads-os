@@ -33,7 +33,10 @@ invent a source. I run underneath the whole flow, current on every row write.
 5. **gate status** - the hold state from `approval-gate` (e.g. `held, waiting for owner`).
    I mirror it; I do not release or hold anything.
 6. **drill-back** - the row id plus the exact fixture rows that back every field above (the
-   `lead_events` row and the `follow_up_log` row).
+   `lead_events` row and the `follow_up_log` row). In a live build the `lead_events` row mirrors the
+   lead's **GoHighLevel** CRM record (the system of record) and the booked/showed status mirrors
+   **Cal.com** (the no-show source of truth). I carry the mirror; I am not the system of record.
+   Stack map: `context/integrations.md`.
 
 ## Steps
 
@@ -78,3 +81,6 @@ invent a source. I run underneath the whole flow, current on every row write.
 - 2026-07-05 - Initial directive. Provenance envelope (source, delay, leak stage, recommended
   action, gate status, drill-back), Maya Green (L-2001) worked example, boundary against
   detect/draft/hold/learn/report/answer, provenance-bug rule for missing drill-backs.
+- 2026-07-09 - Named the live systems the rows mirror: `lead_events` mirrors the GoHighLevel CRM
+  record (system of record), booked/showed mirrors Cal.com (no-show source of truth). Provenance
+  carries the mirror; it is not the system of record. Intended integrations only; nothing wired.

@@ -16,6 +16,8 @@ response, in what type of queue item, with what next action, held for the owner.
 
 - The detected leak set from `leak-map-build` (each leak with its evidence and its stage: page
   mismatch, weak qualification, slow speed-to-lead, no-show, tracking gap, wasted spend).
+- The ad-angle research from `market-research-intake` (which market angles are proven and which are
+  a gap), so a creative-refresh task names a real angle to regenerate in Creatify, not a guess.
 - The traced lead rows from `context/funnel-fixture.md` (lead id, name, delay, channel, outcome,
   event_feedback_sent) so a drafted message names the right lead and reason.
 - The page-variant and ad-level rows, for page tests and creative-refresh tasks.
@@ -26,10 +28,14 @@ response, in what type of queue item, with what next action, held for the owner.
 1. Read the detected leak set. I do not re-scan the raw sources to find new leaks; that is
    `leak-map-build`'s pass, not mine. If a leak is not on the detected list, it does not get a draft.
 2. For each detected leak, decide the response type:
-   - customer message (speed-to-lead first-touch, no-show recovery rebook) → draft queue
-   - page test (add a field, rewrite an angle, unpair an ad from a page) → task queue
-   - tracking/event task (send qualified + booked + closed events back to the platform) → task queue
-   - creative task (refresh a fatigued ad, confirm a paused ad stays paused) → task queue
+   - customer message (speed-to-lead first-touch, no-show recovery rebook) → draft queue; the send
+     is a held Twilio message, mirrored on the GoHighLevel lead record
+   - page test (add a field, rewrite an angle, unpair an ad from a page) → task queue; the change
+     ships as a held Vercel deploy
+   - tracking/event task (send qualified + booked + closed events back to the platform via Meta
+     CAPI) → task queue
+   - creative task (regenerate a fatigued ad in Creatify against a market-proven angle from
+     `market-research-intake`, confirm a paused ad stays paused) → task queue
 3. Write the draft. For a customer message, write the actual copy in the business voice. For a task,
    write the concrete change and the reason, traced to the fixture row that justifies it.
 4. Mark every draft `held`. Any edge action (a send to a lead, an ad edit, a budget change, a
@@ -73,3 +79,8 @@ three skills, three verbs, no overlap.
 
 - 2026-07-05: Initial directive. Stage 4 draft queue + task queue, held for `approval-gate`.
   Boundary fixed against the `CLAUDE.md` ownership map (draft only; no detect / send / learn / report).
+- 2026-07-09: Named the concrete held write surfaces per response type (Twilio send mirrored on the
+  GoHighLevel record, Vercel page deploy, Meta CAPI event write, Creatify creative regeneration).
+  Added `market-research-intake`'s ad-angle research as the input a creative-refresh task draws its
+  angle from. Tools named as intended integrations only; nothing wired. Stack map:
+  `context/integrations.md`.

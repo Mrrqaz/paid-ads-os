@@ -150,6 +150,9 @@ AD-112 (finance angle) spent GBP 32 for **0 leads** and is paused. AD-105 (freq 
   recommended action, and gate status, current on every write.
 - `cost-and-risk-control` routes the joins as deterministic work (summing spend needs no
   model) and keeps everything on fixtures, no paid APIs.
+- `market-research-intake` works off the separate `context/market-fixture.md` (competitor ads),
+  not this file. It emits ad-angle research that corroborates the drone-angle caution (Incident 1)
+  without claiming the detection, and feeds `action-staging`'s creative-refresh drafts.
 
 ## Related
 

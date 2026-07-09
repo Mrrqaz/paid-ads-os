@@ -7,10 +7,12 @@ real world. This directive is the durable operating logic; the skill at
 ## Goal
 
 Hold every edge action until Apex Roofing's owner releases it. An edge action is anything that
-touches the outside world: an external send (a speed-to-lead message, a no-show recovery
-message), an ad edit, a budget change, or a pixel/CAPI tracking write. Nothing in that list moves
-on the system's authority. The owner is the single approver, and there is no confidence level and
-no "trusted enough" tier that skips the gate.
+touches the outside world: an external send (a speed-to-lead or no-show message, held as a
+**Twilio** send), an ad edit or a landing-page deploy (a live **Meta** ad change or a **Vercel**
+page deploy), a budget change, a pixel/CAPI tracking write (**Meta CAPI**), or a creative publish
+(**Creatify**). Nothing in that list moves on the system's authority. The owner is the single
+approver, and there is no confidence level and no "trusted enough" tier that skips the gate. The
+concrete surface behind each class is in `context/integrations.md`.
 
 ## Inputs
 
@@ -43,7 +45,8 @@ and decide only whether it may leave the building.
 - **High confidence.** A message can read perfectly and a tracking task can be obviously correct;
   neither earns the right to fire itself. Confidence is not authority.
 - **Reversible-looking actions.** A "small" budget nudge or a "harmless" page tweak is still a
-  live change to a paid account. It waits.
+  live change: a Vercel page deploy reaches real visitors and a Meta ad edit reaches a paid
+  audience. It waits.
 - **Tracking / CAPI writes.** A pixel or CAPI write feels internal, but it writes to Meta and
   reshapes optimisation, so it is explicitly an edge action and it is held (Incident 5).
 - **No-pipeline / setup branch.** If `starting-state-check` routed the buyer as no-pipeline, there
@@ -67,3 +70,7 @@ and decide only whether it may leave the building.
   send, ad edit, budget change, pixel/CAPI write) with the owner as single approver. No
   auto-send tier. Worked instances: Maya Green no-show recovery message (Incident 4) and the
   qualified/booked CAPI feedback write (Incident 5).
+- 2026-07-09: Named the concrete write surface behind each edge class (Twilio send, live Meta ad
+  edit / Vercel page deploy, budget change, Meta CAPI write, Creatify publish) so the hold is
+  auditable. Tools named as intended integrations only; nothing wired. Stack map:
+  `context/integrations.md`.

@@ -41,11 +41,17 @@ upstream, sending is gated downstream, and my narrow slice is the draft in betwe
 
 - **Draft-queue / task-queue surface**: a workbench tab or small owner UI holding each item's type,
   queue, title, drafted text or task detail, source link, and gate status.
-- **Messaging channel** (WhatsApp / SMS): the drafted lead message is prepared as a held draft, never
-  auto-sent.
+- **Messaging channel (Twilio)**: the drafted speed-to-lead or no-show message is prepared as a held
+  Twilio send (SMS/WhatsApp), mirrored on the GoHighLevel lead record, never auto-sent.
+- **Creative generation (Creatify)**: a creative-refresh task names the fatigued ad and the
+  market-proven angle to regenerate in Creatify (angle research comes from `market-research-intake`).
+  The Creatify job is drafted and held; nothing is generated or published on its own.
+- **Landing-page deploy (Vercel)**: a page test names the change to ship as a held Vercel deploy,
+  never pushed live on its own.
 - **Meta CAPI**: the tracking task names the events to feed back, prepared for the owner to release.
 
-Stated, not wired. Nothing here calls a live account or paid API in this repo.
+Stated, not wired. Nothing here calls a live account or paid API in this repo. Full stack map:
+`context/integrations.md`.
 
 ## Steps
 
@@ -86,9 +92,9 @@ Alongside Maya's rebook I stage three more drafts from the same detected set:
 
 | # | type | queue | answers | draft / task (held) |
 |---|---|---|---|---|
-| 2 | customer_message | draft queue | Incident 3, slow speed-to-lead | First-touch speed-to-lead message for a fresh lead, plus a "respond under 5 min" SOP flag. Held for the send to the lead. |
-| 3 | page_test | task queue | Incident 2, LP-A weak qualification | Add the `insurer` field to LP-A to mirror LP-B, which qualifies best. Held; the page change waits. |
-| 4 | tracking_task | task queue | Incident 5, CAPI feedback gap | Feed qualified + booked + closed events back to Meta so it optimises for booked inspections, not cheap form-fills. Held; a pixel/CAPI write is an edge action. |
+| 2 | customer_message | draft queue | Incident 3, slow speed-to-lead | First-touch speed-to-lead message for a fresh lead, plus a "respond under 5 min" SOP flag. Held as a Twilio send to the lead. |
+| 3 | page_test | task queue | Incident 2, LP-A weak qualification | Add the `insurer` field to LP-A to mirror LP-B, which qualifies best. Held as a Vercel deploy; the live page change waits. |
+| 4 | tracking_task | task queue | Incident 5, CAPI feedback gap | Feed qualified + booked + closed events back to Meta via CAPI so it optimises for booked inspections, not cheap form-fills. Held; a pixel/CAPI write is an edge action. |
 
 I draft; I do not detect, send, or apply. `leak-map-build` detected all four leaks. I wrote the four
 responses and staged them into the draft queue and the task queue. `approval-gate` holds every one

@@ -25,9 +25,11 @@ to stop at a human. I am that stop. Confidence in a fix is not authority to fire
 - **Unconditional.** No confidence level skips me. There is no message good enough and no tracking
   task obvious enough to send itself. There is no "trusted enough to auto-send" tier. The owner is
   the single approver.
-- **Four edge-action classes are always mine:** external sends (speed-to-lead messages, no-show
-  recovery), ad edits, budget changes, and pixel/CAPI writes. If an action is one of these, it
-  stops here.
+- **Four edge-action classes are always mine:** external sends (speed-to-lead / no-show messages,
+  held as **Twilio** sends), ad edits and landing-page deploys (a live **Meta** ad change or a
+  **Vercel** page deploy), budget changes, and pixel/CAPI writes (**Meta CAPI**). A held **Creatify**
+  creative publish falls here too. If an action is one of these, it stops here. Full stack map:
+  `context/integrations.md`.
 - **The red branch is the rule, written down:** *No pipeline, missing access, unsafe send, spend
   change, live ad edit, or tracking write stops here.* Anything on that branch waits for the owner.
 - **Detection and drafting belong to other skills.** `leak-map-build` detects the leak.
@@ -57,8 +59,9 @@ Two edge actions reach me this week, both already drafted by `action-staging`, b
 `action-staging` drafted the recovery message that rebooks her inspection. That draft is an
 external send, so it stops at me and sits **unsent**:
 
-> **Send recovery message?** To Maya Green (L-2001), WhatsApp, re: missed 15:10 inspection, offer
-> to rebook. Evidence: traced-lead row (no_show, feedback_sent = no). Why: external send. Yes / No.
+> **Send recovery message?** To Maya Green (L-2001), Twilio (WhatsApp), re: missed 15:10 Cal.com
+> inspection, offer to rebook. Evidence: traced-lead row (no_show, feedback_sent = no). Why:
+> external send. Yes / No.
 
 I did not detect her no-show and I did not write that message. My only job is that it does not
 leave the building until the owner approves it. Until then it stays a draft. On the owner's yes, I
@@ -98,8 +101,9 @@ before it fires, which is exactly the unconditional hold here.
 
 ## Rules
 
-- Every external send, ad edit, budget change, and pixel/CAPI write passes through me. No
-  exceptions, at any confidence. There is no auto-send tier.
+- Every external send (Twilio), ad edit / page deploy (live Meta ad / Vercel), budget change,
+  pixel/CAPI write (Meta CAPI), and creative publish (Creatify) passes through me. No exceptions,
+  at any confidence. There is no auto-send tier.
 - The owner is the single approver.
 - I **hold**. I do not detect the leak (that is `leak-map-build`) and I do not draft the response
   (that is `action-staging`). I do not decide the fix.

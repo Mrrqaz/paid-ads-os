@@ -32,7 +32,9 @@ Mirrors the Autoage operating architecture:
 
 The diagram this repo is built from has **5 pipeline stages** across the top and **4 controls**
 underneath. This repo is those 9, plus a 10th read-side skill (`funnel-query`) for the owner's
-questions, which the diagram implies but doesn't draw its own box for.
+questions, which the diagram implies but doesn't draw its own box for, plus an 11th market-side
+intake skill (`market-research-intake`) that studies the competition the diagram assumes but does
+not draw. Eleven skills in total.
 
 **Pipeline (5 stages):**
 1. `starting-state-check` - branch the buyer: existing pipeline leaking after the click, or no
@@ -60,6 +62,14 @@ questions, which the diagram implies but doesn't draw its own box for.
 10. `funnel-query`: answers the owner's plain-English questions strictly from the staged rows,
     citing the row behind each figure. Reads only; never edits, never re-runs the pipeline.
 
+**Market-side (11th):**
+11. `market-research-intake`: studies the market Apex advertises into. Reads the staged competitor
+    ads (an Apify scrape of the Meta Ad Library) and emits **ad-angle research** showing which
+    angles the market rewards and which Apex is or isn't running, handed to `action-staging` so a
+    creative refresh names a proven angle. Research only; it does not detect Apex's leaks, draft
+    creative, open a Creatify job, or touch a live account. Its verb (**research the market**) is
+    new and overlaps no other skill's.
+
 ## Who owns what (the ownership map: read this before touching any skill)
 
 This is the authority for skill boundaries. It exists because a sibling repo once shipped a bug
@@ -85,6 +95,9 @@ Substrate and edges (no incident-verb overlap):
 - `starting-state-check` owns the **branch** (leaking pipeline vs no-pipeline/setup) and the
   input list. Routing only.
 - `ad-page-data-intake` owns **importing/normalising** the four sources. Bringing data in only.
+- `market-research-intake` owns **studying the market** (competitor ads from the Meta Ad Library via
+  Apify) and emitting ad-angle research. Its verb is new. It does not import Apex's own sources,
+  detect Apex's leaks, or draft creative.
 - `cost-and-risk-control` owns the **deterministic-vs-model routing** and the no-paid-API
   discipline. It routes work; it does not categorise or join itself.
 
@@ -124,13 +137,29 @@ here and does subcontract work there), not a mistake. The repos are self-contain
 - Learned rules are proposals until a human promotes them.
 - Cite the row. Every surfaced number and every answer traces to a fixture row.
 
+## Runtime and stack (intended integrations, not wired)
+
+The same eleven skills deploy two ways: into the buyer's own **Claude Code** (the System Pack
+route, which this repo is the reference form of), or into **Hermes**, the autonomous AI-Employee
+runtime, for a buyer who wants the paid-ads role handled without operating the AI layer. Hermes
+runs the pipeline on a schedule behind a clean owner surface with approvals and logs; the same
+`approval-gate` still holds every edge action. The runtime changes; the directives, the boundary,
+and the one-verb-per-skill ownership map do not.
+
+Every tool the system would touch in a live build is named in `context/integrations.md` (Meta,
+Apify + Meta Ad Library, Vercel, GoHighLevel, Cal.com, Twilio, Creatify, Meta CAPI). Nothing is
+wired here; every skill runs on the staged fixtures, and each named write surface is exactly what
+`approval-gate` would hold.
+
 ## File map
 
 - `CLAUDE.md`: this file
 - `context/business-profile.md`: Apex Roofing, the funnel stages, the fixed cast
 - `context/funnel-fixture.md`: the staged numbers and the six leak incidents with owners
+- `context/market-fixture.md`: the staged competitor ads (Apify + Meta Ad Library) and the ad-angle research
+- `context/integrations.md`: the stack map (which tool each part maps onto; Claude Code / Hermes runtimes)
 - `context/decisions-log.md`: the standing rules
-- `directives/*.md`: one SOP per skill (10)
-- `.claude/skills/*/SKILL.md`: one skill per directive (10)
+- `directives/*.md`: one SOP per skill (11)
+- `.claude/skills/*/SKILL.md`: one skill per directive (11)
 - `executions/*.py`: the deterministic joins, categorisation, and report writer (3)
 - `README.md`: the public overview + the sourcing/citation section

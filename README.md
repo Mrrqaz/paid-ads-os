@@ -39,28 +39,32 @@ flowchart TB
 
     Q["funnel-query<br/>answer the owner<br/>from the staged rows"]
 
+    M["market-research-intake<br/>study competitor ads<br/>(Apify + Meta Ad Library)"]
+
     STOP["No pipeline, missing access, unsafe send,<br/>spend change, live ad edit, or tracking<br/>write stops here"]
 
     S1 -.->|no pipeline yet| STOP
     S4 -.->|every send, edit, spend, pixel write| C1
+    M -.->|ad-angle research| S4
     pipeline --- controls
     Q -.->|reads| S5
 ```
 
-## The 10 skills
+## The 11 skills
 
 | Skill | Stage / control | What it owns (one verb) |
 |---|---|---|
 | `starting-state-check` | stage 1 | Branch the buyer: existing pipeline leaking, or no pipeline yet. Build the input list. |
 | `ad-page-data-intake` | stage 2 | Import and normalise the four staged sources. Touch no live account. |
 | `leak-map-build` | stage 3 | **Detect.** Join the funnel and surface every leak with its evidence. |
-| `action-staging` | stage 4 | **Draft.** Write the speed-to-lead message, no-show recovery, page test, tracking task. |
+| `action-staging` | stage 4 | **Draft.** Write the speed-to-lead (Twilio) message, no-show recovery, page test (Vercel), tracking task (Meta CAPI), creative refresh (Creatify). |
 | `next-test-report` | stage 5 | **Report.** Assemble approved actions + promoted learnings into the owner report. |
-| `approval-gate` | control | **Hold.** Every send, ad edit, budget change, and pixel/CAPI write waits for the owner. |
-| `workbench-provenance` | control | Keep every lead row carrying its source, delay, leak stage, action, and gate status. |
+| `approval-gate` | control | **Hold.** Every send, ad edit, budget change, page deploy, and pixel/CAPI write waits for the owner. |
+| `workbench-provenance` | control | Keep every lead row carrying its source, delay, leak stage, action, and gate status; mirror the GoHighLevel / Cal.com records. |
 | `learning-loop` | control | **Propose.** Turn realized outcomes into a rule that stays inactive until a human promotes it. |
 | `cost-and-risk-control` | control | Route deterministic-vs-model per step. Hold the no-paid-API line. |
 | `funnel-query` | read-side | Answer the owner strictly from the staged rows, citing each row. Never edits, never re-runs. |
+| `market-research-intake` | market-side | **Research the market.** Study competitor ads (Apify scrape of the Meta Ad Library) and emit ad-angle research for `action-staging`. Touch no live account. |
 
 The one rule that holds the whole thing together: **one verb per skill per incident.** The skill
 that *detects* a leak is not the one that *drafts* the fix, is not the one that *holds* the send,
@@ -89,6 +93,7 @@ The sources, in brief:
 - `learning-loop` ← BayramAnnakov/claude-reflect (learn from history, a human promotes before it takes effect)
 - `cost-and-risk-control` ← Anthropic's Agent Skills engineering guidance (keep deterministic work in code) + claude-code-router
 - `funnel-query` ← FareedKhan-dev/agentic-rag (answer from a store, cite the source); the read-only never-recompute discipline is my own design
+- `market-research-intake` ← own design for the research-only boundary, over an Apify Meta Ad Library scraper (competitor-ad intelligence: compare what the market runs against what you run)
 
 A build-time note on the star counts some skills mention: they were the figures I saw when I
 checked during the build, they drift, and none of the design rests on them. They are there to
@@ -121,11 +126,27 @@ CLAUDE.md                     the system shape + the ownership map (read this fi
 context/
   business-profile.md         who Apex Roofing is, the funnel stages, the fixed cast
   funnel-fixture.md           the staged numbers + the 6 leak incidents with owners
+  market-fixture.md           the staged competitor ads (Apify + Meta Ad Library) + angle research
+  integrations.md             the stack map: which tool each part maps onto, Claude Code / Hermes runtimes
   decisions-log.md            the standing rules the system operates under
-directives/                   one SOP per skill (10)
-.claude/skills/               one skill per directive (10)
+directives/                   one SOP per skill (11)
+.claude/skills/               one skill per directive (11)
 executions/                   build_leak_map.py, route_work.py, write_owner_report.py
 ```
+
+## Runtime and the stack
+
+The same eleven skills deploy two ways, matching the two delivery routes. For an AI-native buyer
+they install into the buyer's own **Claude Code** as a System Pack (this repo is that pack in
+reference form). For a buyer who wants the paid-ads role handled without operating the AI layer,
+the identical skills deploy into **Hermes**, the autonomous AI-Employee runtime: Hermes runs the
+pipeline on a schedule behind a clean owner surface with approvals and logs, while the same
+`approval-gate` still holds every edge action. The runtime changes; the directives, the boundary,
+and the one-verb-per-skill ownership map do not.
+
+Every tool the system would touch in a live build is named in `context/integrations.md` (Meta,
+Apify + Meta Ad Library, Vercel, GoHighLevel, Cal.com, Twilio, Creatify, Meta CAPI). None of it is
+wired here; each named write surface is exactly what `approval-gate` would hold.
 
 To see it run, from the repo root: `py executions/build_leak_map.py` prints the funnel and the
 leaks; `py executions/write_owner_report.py` prints a prepared owner report with every action

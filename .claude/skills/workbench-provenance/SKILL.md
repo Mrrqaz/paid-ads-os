@@ -24,10 +24,13 @@ invent a source to make a row look complete.
 - The leak stage comes from `leak-map-build`. The recommended action comes from `action-staging`.
   The gate status comes from `approval-gate`. I record all three by reference. I set none of them.
 - Every field drills back to a real fixture row (`ads_export`, `page_variants`, `lead_events`,
-  `follow_up_log`).
+  `follow_up_log`). In a live build the `lead_events` row mirrors the lead's record in
+  **GoHighLevel**, the CRM system of record, and the booked/showed status mirrors **Cal.com**, the
+  booking surface and the no-show source of truth. The drill-back resolves to those rows; I carry
+  the mirror, I am not the system of record. Stack map: `context/integrations.md`.
 - A missing or dangling drill-back is a provenance bug I report, with the row named. It is never
   a value I guess.
-- Read live, write metadata only. I touch no live ad account.
+- Read live, write metadata only. I touch no live ad account, CRM, or calendar.
 
 ## Steps
 
@@ -49,16 +52,16 @@ Maya Green, row **L-2001**, from `context/funnel-fixture.md`. Here is the envelo
   AD-101; she landed on landing page LP-A.
 - **delay** - `58 min, WhatsApp`. Her first follow-up went out 58 minutes after the form fill,
   over WhatsApp. That is well over the ~10-minute line, from the follow-up log.
-- **leak stage** - `booked-not-showed / no-show`. She qualified, booked a 15:10 slot, then never
-  showed. This category was set by `leak-map-build` when it detected the no-show. I record it; I
-  did not decide it.
+- **leak stage** - `booked-not-showed / no-show`. She qualified, booked a 15:10 Cal.com slot, then
+  never showed (Cal.com is the no-show source of truth). This category was set by `leak-map-build`
+  when it detected the no-show. I record it; I did not decide it.
 - **recommended action** - `no-show recovery drafted`. `action-staging` wrote a rebook message for
   her. I carry the pointer to that draft. I did not write it.
 - **gate status** - `held, waiting for owner`. The send is an edge action, so `approval-gate`
   holds it. I mirror that status. I do not hold or release anything.
-- **drill-back** - row id `L-2001` maps to the `lead_events` row that proves the booked-not-showed
-  outcome (`showed_at` empty, `outcome = no_show`) and the `follow_up_log` row that proves the
-  58-minute WhatsApp delay. Both links resolve, so no bug is raised.
+- **drill-back** - row id `L-2001` maps to the `lead_events` row (the CRM mirror of her GoHighLevel
+  record) that proves the booked-not-showed outcome (`showed_at` empty, `outcome = no_show`) and the
+  `follow_up_log` row that proves the 58-minute WhatsApp delay. Both links resolve, so no bug is raised.
 
 To be explicit: the no-show category came from `leak-map-build`, and the recovery draft came from
 `action-staging`. I carry both, I set neither. If L-2001 had no `lead_events` row behind it, I

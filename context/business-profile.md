@@ -26,6 +26,11 @@ concrete business to reason about. It is not a real client and not real ad perfo
   lead count.
 - **Landing pages:** three variants under test, LP-A / LP-B / LP-C, each with a different
   headline, CTA, and set of form fields.
+- **Where the record lives (intended stack, not wired):** landing pages on **Vercel**, lead
+  records in **GoHighLevel** (the CRM system of record), inspection bookings and the
+  showed/no-show status on **Cal.com**, speed-to-lead and no-show messages over **Twilio**,
+  creative in **Creatify**, and conversion feedback to **Meta CAPI**. Full map:
+  `context/integrations.md`. Every one of these is staged in this repo; nothing is live.
 
 ## Chart of the funnel (the stages every number rolls up through)
 
